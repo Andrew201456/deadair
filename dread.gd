@@ -282,6 +282,10 @@ func tick(dt):
 	if event!="":
 		et+=dt
 		if et>=EVENTS[event][2]:event=""
+	if g.hunt.active:
+		beat=pow(maxf(0.,cos(g.hunt.time*TAU*2.7)),6.)
+		breath=fposmod(breath+dt*1.72,1.)
+		return
 	if g.mode!="type" or g.death>=0.:
 		timers.clear()
 		event=""
@@ -354,6 +358,10 @@ func track(dt,damage,menu):
 		gaze=sin(clock*.72)*.045
 		tilt=sin(clock*.83)*.11
 		return 329.+18.*sin(clock*.69)
+	if g.hunt.active:
+		touch=0.
+		r.walk=move_toward(r.walk,415.,dt*360.) if r.walk<400. else r.walk
+		return r.walk
 	var playing=g.death<0. and g.mode=="type"
 	if playing:
 		rest-=dt
@@ -370,7 +378,7 @@ func track(dt,damage,menu):
 			goal=lerpf(goal,486.,window(et,.32,.94,1.18,1.79))
 			rate=350.
 		if damage==2:
-			goal=lerpf(482.,541.,smoothstep(1.72,3.22,g.final_time))
+			goal=lerpf(482.,415.,smoothstep(1.72,3.22,g.final_time))
 			rate=290.
 			if g.final_time<1.2:rate=maxf(rate,(482.-r.walk)/maxf(.04,1.04-g.final_time))
 		elif rest>0. and not event in ["slap","feint","reach"]:rate=0.
@@ -417,7 +425,7 @@ func drive(dt):
 	var death=g.death
 	var target=[0.,.48,1.][mini(g.damage,2)] if alive else 0.
 	g.fear=move_toward(g.fear,target,dt*(1.03 if alive else 1.88))
-	peak=move_toward(peak,1. if alive and g.damage==2 else 0.,dt*(1.14 if alive else 3.8))
+	peak=move_toward(peak,1. if alive and g.damage>=2 else 0.,dt*(1.14 if alive else 3.8))
 	var move=.135 if g.reduced else 1.
 	var flashes=.115 if g.dim else 1.
 	var effect=.4 if g.soft else 1.
@@ -435,12 +443,13 @@ func drive(dt):
 	var lean_in=peak*smoothstep(.03,3.8,g.final_time)*(.31 if g.reduced else 1.)
 	var recoil=window(e,0.,.26,.69,1.82) if event=="chair" else 0.
 	cam.position=Vector3(move*(.003*sin(t)+.0016*panic*sin(24.*t)),1.46-.032*lean_in+move*breath_arc*(.0036+panic*.005)+.012*jump,-.024*panic-.049*lean_in+.047*jump+.104*recoil*move)
-	cam.rotation=Vector3(-.233-.058*panic-.116*lean_in+move*breath_arc*(.003+panic*.005)+.031*jump,.002*move*sin(t*.71)+.011*jump,move*(.0028*sin(t)+.004*panic*sin(14*t))+.041*jump)
+	cam.rotation=Vector3(-.233-.058*panic-.045*lean_in+move*breath_arc*(.003+panic*.005)+.031*jump,.002*move*sin(t*.71)+.011*jump,move*(.0028*sin(t)+.004*panic*sin(14*t))+.041*jump)
 	cam.fov=58.-(3.1*panic+4.3*lean_in)*(.29 if g.reduced else 1.)
 	if menu:
 		cam.position=Vector3(.32,1.48,-.13)
 		cam.rotation=Vector3(-.09,.41+.022*sin(t*.5)*move,-.025)
 		cam.fov=46.
+	if g.hunt.active:g.hunt.look(cam,g.reduced)
 	g.rig.animate(dt,mini(2,g.damage),death,cam,panic,g.reduced,menu)
 	art.update(dt,event,et,death,blood)
 	mix_layers()

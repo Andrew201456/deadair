@@ -4,7 +4,7 @@ Single-station survival typing game for Godot 4.8 stable, standard GDScript. The
 
 ## Release and updates
 
-The Windows game stays native. Cloudflare Workers serves only the download page from public/ (deploy with npx wrangler deploy). Its download button uses the latest published GitHub Release. The game checks the same repository on demand via F5 or the menu button. A second click opens the newer ZIP in the default browser. Extract into a fresh folder. No background installs or automatic execution.
+The Windows game stays native. Cloudflare Workers serves only the download page from public/ (deploy with npx wrangler deploy). Its download button uses the latest published GitHub Release. The game checks the same repository on demand via F5 or the menu button. Starting with 1.0.4 a single click downloads the Windows ZIP into user data, checks the GitHub asset size and SHA-256, then stages only the embedded executable. The verified build runs headlessly to wait for the game to close, swap files and relaunch once. Keep DeadAir.exe in a writable folder with room for two copies plus the previous backup. The previous binary is retained as DeadAir.previous. No browser, admin rights or external installer required. Earlier versions require one manual extraction.
 
 To publish a new Windows build, raise config/version in project.godot (three integers, e.g. 1.0.2) on main. The Windows workflow imports, tests and exports using Godot 4.8, then publishes DeadAir-Win64.zip under the corresponding v-prefixed tag. It needs GitHub Actions and write access to contents. A workflow dispatch can retry an unpublished version.
 

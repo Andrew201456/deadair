@@ -93,7 +93,7 @@ func screen():
 		labelat(ch, x, y, fs, col)
 	for i in 3:
 		rect(42 + i * 77, 263, 63, 12, hue if i < 3 - g.damage else Color("4a312a"))
-	labelat("LAST CHANCE" if danger else "INCLUDE SPACES", 780, 282, 33, hue, MONO, .5, 2)
+	labelat(("SIGNAL LOST" if g.hunt.missed else "FINISH NOW  %.1f" % minf(g.limit-g.elapsed,g.hunt.LENGTH-g.hunt.time)) if g.hunt.active else "LAST CHANCE" if danger else "INCLUDE SPACES", 780, 282, 33, hue, MONO, .5, 2)
 	labelat("%03d WPM" % g.wpm(), 1518, 282, 33, DULL, MONO, 1)
 
 

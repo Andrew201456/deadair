@@ -16,7 +16,7 @@ Esc         Pause, return to menu or quit from the main menu
 F2          Comfort preset (motion, flashes and screen effects together)
 F3          Adjust flashes independently
 F4          Adjust screen effects independently
-F5          Check for updates in the menu. Press again to download a newer ZIP.
+F5          Check for updates in the menu. New versions install and restart automatically.
 F6          Next audio output in the menu. Saved locally after switching.
 F7          Play a test sonar tone on the selected output.
 F8          Frame rate, frame time, draw calls and primitives
@@ -24,10 +24,11 @@ F9          Run the automatic gameplay test from the main menu
 F11         Toggle windowed and fullscreen
 
 Beat the slowest operator to avoid elimination. A perfect round repairs one
-fault. Three accumulated errors or a missed deadline trigger one of
+fault. On the third mistake, finish within 3.6 s without another typo.
+A failed rescue or a missed deadline triggers one of
 three attacks. Finish seven transmissions to reach the surface.
 
-From the menu press F9 and wait about 21 seconds without pressing keys.
+From the menu press F9 and wait about 24 seconds without pressing keys.
 The test includes sudden sounds and the full attack. Esc cancels it.
 Compare TYPING and ATTACK average FPS and P99 (99th percentile frame time).
 Lower P99 is better. A frame at 60 FPS takes around 16.7 ms. For a useful

@@ -64,3 +64,37 @@ jobs:
             exit 0
           fi
           gh release create "v$version" "$RUNNER_TEMP/DeadAir-Win64.zip" --target "$GITHUB_SHA" --title "Dead Air · $version" --generate-notes
+  windows-swap:
+    needs: release
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify published ZIP and exercise the headless updater in a temporary game folder
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String '^config/version="(.*)"' project.godot).Matches[0].Groups[1].Value
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/v$version" | ConvertFrom-Json
+          $asset = $release.assets | Where-Object name -eq 'DeadAir-Win64.zip'
+          $testDir = Join-Path $env:RUNNER_TEMP 'Game Update Test'
+          New-Item -ItemType Directory -Path $testDir | Out-Null
+          gh release download "v$version" -p DeadAir-Win64.zip -D $testDir
+          Set-Location $testDir
+          if ("sha256:$((Get-FileHash DeadAir-Win64.zip).Hash)" -ne $asset.digest) {throw 'Bad ZIP digest'}
+          Expand-Archive DeadAir-Win64.zip game
+          Set-Location game
+          Rename-Item DeadAir.exe DeadAir.pending.exe
+          $want = (Get-FileHash DeadAir.pending.exe).Hash
+          Set-Content DeadAir.exe 'old-build'
+          $old = (Get-FileHash DeadAir.exe).Hash
+          $p = Start-Process -FilePath '.\DeadAir.pending.exe' -ArgumentList '--headless -- apply-release 99999999 mobile' -PassThru
+          if (!$p.WaitForExit(45000)) {throw 'Installer timeout'}
+          if ((Get-FileHash DeadAir.exe).Hash -ne $want) {throw 'Update was not applied'}
+          if ((Get-FileHash DeadAir.previous).Hash -ne $old) {throw 'Missing backup'}

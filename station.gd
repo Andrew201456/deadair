@@ -17,6 +17,7 @@ var beam: OmniLight3D
 var terminal = SubViewport.new()
 var damage = 0
 var death = -1.
+var hunt = preload("res://search_motion.gd").new()
 var fear = 0.
 var reduced = false
 var mode = "menu"
@@ -46,6 +47,7 @@ func shutdown():
 	set_process(false)
 	set_process_input(false)
 	if updates.pending:
+		updates.pending=false
 		updates.cancel_request()
 	# A close on the first frame may beat the first mixer callback. Let the
 	# audio server register queued playbacks before clearing their streams.
@@ -348,6 +350,7 @@ func transmit():
 
 
 func start():
+	hunt.clear()
 	dread.reset()
 	wrong=""
 	result = ""
@@ -368,6 +371,7 @@ func start():
 
 
 func fail():
+	hunt.clear()
 	death=0.
 	mode="type"
 	hit=.5
@@ -376,16 +380,21 @@ func fail():
 func press(ch: String):
 	if death >= 0. or paused or mode != "type":
 		return
+	if hunt.missed: return
 	rig.strike(ch)
 	dread.key(ch)
 	if ch != phrase[cursor]:
 		wrong=ch
 		hit = .4
-		damage += 1
 		errors += 1
+		if hunt.active:
+			hunt.missed=true
+			sound("hit",-7.)
+			return
+		damage += 1
 		clean = false
 		if damage >= 3:
-			fail()
+			hunt.begin(self)
 			return
 		dread.mistake()
 		pulse_timer = .09
@@ -397,7 +406,13 @@ func press(ch: String):
 	cursor += 1
 	letters += 1
 	if cursor == phrase.length():
-		if clean:
+		if hunt.active:
+			hunt.clear()
+			damage=2
+			final_time=0.
+			dread.next=7.6
+			dread.first_voice=0.
+		elif clean:
 			damage = maxi(damage - 1, 0)
 		mode = "pass"
 		stage = 0.
@@ -405,6 +420,14 @@ func press(ch: String):
 
 
 func _input(e):
+	if updates.pending:
+		if updates.verify.is_started():return
+		if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE:
+			updates.cancel_request()
+			updates.pending=false
+			updates.downloading=false
+			updates.message="Cancelled."
+		return
 	if mode=="menu" and !testing and !review:
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
 			if output.SWITCH.has_point(e.position):
@@ -438,6 +461,7 @@ func _input(e):
 			damage = 0
 			death = -1.
 			mode = "menu"
+			hunt.clear()
 			hum.volume_db = -6.
 			sound("stop")
 		return
@@ -482,6 +506,7 @@ func _input(e):
 		elif paused or death >= 0. or mode in ["lost", "won"]:
 			sound("stop")
 			mode = "menu"
+			hunt.clear()
 			death = -1.
 			damage = 0
 			paused = false
@@ -547,6 +572,8 @@ func simulate(dt):
 		wrong=""
 		fail()
 		return
+	if hunt.active:hunt.step(self,dt)
+
 # Send the same English key events through the normal gameplay path for benchmark and capture.
 func replay(dt):
 	review_time += dt
@@ -564,7 +591,7 @@ func replay(dt):
 		_input(ev)
 		injecting = false
 		demo_i += 1
-	if review_time > 20.23:
+	if review_time > 23.83:
 		if testing:
 			finish_test()
 		else:

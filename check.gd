@@ -36,10 +36,10 @@ func test():
 	e.pressed = true
 	e.keycode = KEY_F9
 	g._input(e)
-	for i in 1230:
+	for i in 1450:
 		g._process(1. / 60)
 		if i == 864:
-			assert(g.damage == 3 and g.death > .4)
+			assert(g.damage == 3 and g.hunt.active and !g.rig.body.visible)
 	assert(!g.testing and g.mode == "menu" and !g.result.is_empty())
 	print("PASS timeout, error 3 and benchmark")
 	g.start()
@@ -77,7 +77,29 @@ func test():
 		assert(g.rig.head.is_equal_approx(baseline))
 	g.damage=2
 	for n in 360:g._process(1./60.)
-	assert(!g.rig.body.visible)
+	assert(g.rig.body.visible)
+	g.phrase="AB"
+	g.cursor=0
+	g.press("Z")
+	assert(g.hunt.active and g.death<0.)
+	for i in 200:
+		g._process(1./60.)
+		if i==6:g.press("A")
+		if i>45:assert(!g.rig.body.visible)
+		for x in [-.493,.493]:
+			for y in [1.01,1.202]:
+				var pos=g.cam.unproject_position(Vector3(x,y,-.811))/g.cam.get_viewport().get_visible_rect().size
+				assert(pos.x>0. and pos.x<1. and pos.y>0. and pos.y<1.)
+	assert(g.cursor==1)
+	g.press("B")
+	assert(!g.hunt.active and g.mode=="pass" and g.damage==2)
+	g.start()
+	g.limit=30.
+	g.damage=2
+	g.press("X" if g.phrase[0]!="X" else "Y")
+	g.simulate(3.61)
+	assert(g.death>=0. and !g.hunt.active)
+	print("PASS overhead jump, readable terminal, recovery and attack")
 	g.start()
 	g._process(.01)
 	assert(g.rig.body.visible)

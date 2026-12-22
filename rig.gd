@@ -127,13 +127,15 @@ func animate(dt, damage, death, cam, panic, reduced, menu):
 				var head_rotation=Basis(Vector3.FORWARD,fx.tilt)*Basis(Vector3.UP,fx.gaze)
 				t.origin=pivot+head_rotation*(t.origin-pivot)
 				t.basis=head_rotation*t.basis
+		if g.hunt.active:
+			t=g.hunt.lift(t,pose(0,f).origin+fx.offset)
 		body.set_bone_pose(j, t)
 		if j == 4:
 			head = t
 	# The withdrawal track wraps from the corridor to behind the camera.
 	# Suppress that off-stage segment so neither wrist clips the player.
-	body.visible = d or menu or f < 541.
-	if !d and !menu and body.visible:
+	body.visible = !g.hunt.active or g.hunt.time<.69
+	if !d and !menu and body.visible and (!g.hunt.active or g.hunt.time<.14):
 		gait.stride(body, dt, g)
 		if f > 440.:
 			finger.on_window(self,fx.touch*smoothstep(440.,465.,f),age)
