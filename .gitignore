@@ -1,0 +1,6 @@
+.godot/
+.release/
+*.tmp
+*.avi
+*.mp4
+.env
