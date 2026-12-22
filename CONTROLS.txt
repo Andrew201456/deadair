@@ -1,0 +1,39 @@
+DEAD AIR   /   CRUSH DEPTH                   STATION 08   |   GODOT 4.8
+
+Extract the entire ZIP to a normal folder. Double-click DeadAir.exe.
+The game and media are embedded in the executable. No installer is needed.
+If Vulkan fails to start, double-click DeadAir-OpenGL.cmd in the same folder.
+It starts the same executable with Godot Compatibility rendering.
+
+Headphones recommended. Start at a low volume. Contains sudden sounds,
+flashing emergency lights, first-person camera movement and a close-up attack.
+F2 reduces flashes and camera motion. It does not remove all triggers.
+
+Enter       Start, retry or resume
+Left/right  Select Shallows, The Deep or Abyss
+A-Z, Space  Type the highlighted character, including spaces
+Esc         Pause, return to menu or quit from the main menu
+F2          Comfort preset (motion, flashes and screen effects together)
+F3          Adjust flashes independently
+F4          Adjust screen effects independently
+F5          Check for updates in the menu. Press again to download a newer ZIP.
+F8          Frame rate, frame time, draw calls and primitives
+F9          Run the automatic gameplay test from the main menu
+F11         Toggle windowed and fullscreen
+
+Beat the slowest operator to avoid elimination. A perfect round repairs one
+fault. Three accumulated errors or a missed deadline trigger one of
+three attacks. Finish seven transmissions to reach the surface.
+
+From the menu press F9 and wait about 21 seconds without pressing keys.
+The test includes sudden sounds and the full attack. Esc cancels it.
+Compare TYPING and ATTACK average FPS and P99 (99th percentile frame time).
+Lower P99 is better. A frame at 60 FPS takes around 16.7 ms. For a useful
+comparison run it twice on each renderer at the same desktop resolution.
+The cap is 120 FPS. Fullscreen follows the desktop, with 16:9 letterboxing.
+Use a 1920 x 1080 desktop for the native Full HD test.
+
+At the second fault you still control every key. Keep typing as the
+diver closes in. The diver reaches for the glass.
+Complete a clean transmission to recover one fault. There is no need to
+press Enter between transmissions. Comfort settings apply for this session.
