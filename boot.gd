@@ -9,8 +9,23 @@ func _ready():
 			install(exe,int(args[1]),args[2])
 		get_tree().quit()
 		return
+	if OS.has_feature("windows") and !OS.has_feature("editor") and DisplayServer.get_name()!="headless" and !args.has("sound-restart") and AudioServer.get_driver_name()!="Dummy":
+		if FileAccess.file_exists("user://output-mode.txt") and FileAccess.get_file_as_string("user://output-mode.txt")=="waveout":
+			var flags=PackedStringArray(["--audio-driver","Dummy"])
+			if RenderingServer.get_current_rendering_method()=="gl_compatibility":
+				flags.append_array(["--rendering-method","gl_compatibility","--rendering-driver","opengl3"])
+			flags.append_array(["--","sound-restart"])
+			flags.append_array(args)
+			OS.set_restart_on_exit(true,flags)
+			get_tree().quit()
+			return
 	var game=load("res://Station.tscn").instantiate()
 	add_child(game)
+	if args.has("sound-check") and DisplayServer.get_name()=="headless":
+		var probe=preload("res://audio_check.gd").new()
+		add_child(probe)
+		probe.run(game)
+		return
 	if OS.has_feature("windows") and !OS.has_feature("editor") and args.has("release-installed"):
 		game.updates.message="Updated to v"+game.updates.current
 		await get_tree().create_timer(2.).timeout

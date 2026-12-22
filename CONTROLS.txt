@@ -21,6 +21,8 @@ F6          Next audio output in the menu. Saved locally after switching.
 F7          Play a test sonar tone on the selected output.
 F8          Frame rate, frame time, draw calls and primitives
 F9          Run the automatic gameplay test from the main menu
+F10         Menu: switch WASAPI / WaveOut and restart. WaveOut plays through
+            Windows default output using the bundled DeadAirAudio.exe.
 F11         Toggle windowed and fullscreen
 
 Beat the slowest operator to avoid elimination. A perfect round repairs one

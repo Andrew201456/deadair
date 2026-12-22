@@ -36,3 +36,7 @@ godot --rendering-method gl_compatibility --write-movie preview.avi --fixed-fps 
 The check covers winning on every difficulty, fault recovery, a timeout, the replay fatal error, all incident IDs, foot planting, helmet stability, release validation, withdrawal and all three camera tracks. Performance counters in a headless test have no graphics meaning. Movie Maker uses synthetic key events in the regular input path and a fixed time step. It does not benchmark the GPU. Use the actual game for measurements. The optional editor-only user argument shots saves selected frames in user data.
 
 Fonts are licensed in Fonts.txt and art/OFL.txt. Godot license details accompany the Windows build.
+
+## Windows audio
+
+F10 in the menu switches between Godot WASAPI and Windows multimedia playback. WaveOut uses the Windows default endpoint. The game routes only its own stereo output to DeadAirAudio.exe over a local pipe, without microphone access. The helper is included in the exported game data, written alongside the portable game on first use and exits when the stream closes. The selection is saved in user data. For local builds run the MinGW command from release.yml before exporting to include WaveOut. The normal WASAPI path runs without the helper. The Windows CI check measures real mix levels from the release build and exercises the pipe and PCM conversion without requiring speakers.

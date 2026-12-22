@@ -53,6 +53,7 @@ func shutdown():
 	# audio server register queued playbacks before clearing their streams.
 	if frame < 2:
 		await get_tree().create_timer(.12, true, false, true).timeout
+	output.close()
 	output.player.stop()
 	hum.stop()
 	hum.stream = null
@@ -139,6 +140,7 @@ func _ready():
 
 	add_child(dread)
 	dread.setup(self)
+	output.init_output()
 
 func scene(dt):
 	clock+=dt
@@ -430,7 +432,9 @@ func _input(e):
 		return
 	if mode=="menu" and !testing and !review:
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
-			if output.SWITCH.has_point(e.position):
+			if output.OTHER.has_point(e.position):
+				output.toggle_driver()
+			elif output.SWITCH.has_point(e.position):
 				output.cycle()
 			elif output.TEST.has_point(e.position):
 				output.test_sound()
@@ -445,6 +449,9 @@ func _input(e):
 			match e.keycode:
 				KEY_F5:
 					updates.activate()
+					return
+				KEY_F10:
+					output.toggle_driver()
 					return
 				KEY_F6:
 					output.cycle()

@@ -2,7 +2,7 @@ name: Dead Air Windows
 on:
   push:
     branches: [main]
-    paths: ['project.godot']
+    paths: ['project.godot', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,6 +39,13 @@ jobs:
           dest="$HOME/.local/share/godot/export_templates/$GODOT.stable"
           mkdir -p "$dest"
           unzip -qj "$base"_export_templates.tpz templates/windows_release_x86_64.exe templates/version.txt -d "$dest"
+      - name: Build Windows stereo output
+        run: |
+          if ! command -v x86_64-w64-mingw32-gcc >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-posix
+          fi
+          x86_64-w64-mingw32-gcc -Wall -Wextra -Werror -O2 -s -mwindows packaging/waveout.c -o art/DeadAirAudio.dat -lwinmm
       - name: Import, test and export
         run: |
           set -euo pipefail
@@ -52,6 +59,47 @@ jobs:
           cd "$RUNNER_TEMP/win"
           zip -q "$RUNNER_TEMP/DeadAir-Win64.zip" *
           unzip -tq "$RUNNER_TEMP/DeadAir-Win64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-candidate
+          path: ${{ runner.temp }}/DeadAir-Win64.zip
+          retention-days: 1
+          compression-level: 0
+  verify-audio:
+    needs: release
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-candidate
+      - name: Test release audio mix and WinMM pipe
+        shell: pwsh
+        run: |
+          Expand-Archive DeadAir-Win64.zip game
+          Set-Location game
+          $p = Start-Process -FilePath '.\DeadAir.exe' -ArgumentList '--headless -- sound-check' -PassThru
+          if (!$p.WaitForExit(35000)) {throw 'Sound test timeout'}
+          if (!(Test-Path mix-test.txt)) {
+            Get-ChildItem "$env:APPDATA/Godot/app_userdata" -Filter godot.log -Recurse | ForEach-Object {Get-Content $_.FullName -Tail 30}
+            throw 'No sound test output'
+          }
+          $result = Get-Content mix-test.txt
+          Write-Host $result
+          if ($result -notmatch '^PASS ') {throw 'Silent mix or unavailable output pipe'}
+  publish:
+    needs: verify-audio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: win-candidate
+          path: ${{ runner.temp }}
       - name: Publish new game versions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,7 +113,7 @@ jobs:
           fi
           gh release create "v$version" "$RUNNER_TEMP/DeadAir-Win64.zip" --target "$GITHUB_SHA" --title "Dead Air · $version" --generate-notes
   windows-swap:
-    needs: release
+    needs: publish
     runs-on: windows-latest
     permissions:
       contents: read
