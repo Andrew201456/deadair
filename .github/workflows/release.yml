@@ -1,0 +1,66 @@
+name: Dead Air Windows
+on:
+  push:
+    branches: [main]
+    paths: ['project.godot']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-win64
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GODOT: 4.8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch official Godot and verify downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url="https://github.com/godotengine/godot-builds/releases/download/$GODOT-stable"
+          base="Godot_v$GODOT-stable"
+          curl -fLsS --retry 3 "$url/SHA512-SUMS.txt" -o sums
+          for name in "$base"_linux.x86_64.zip "$base"_export_templates.tpz; do
+            curl -fLsS --retry 3 "$url/$name" -o "$name"
+            grep -F "$name" sums | sha512sum -c -
+          done
+          unzip -q "$base"_linux.x86_64.zip
+          mv "$base"_linux.x86_64 godot
+          chmod +x godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          dest="$HOME/.local/share/godot/export_templates/$GODOT.stable"
+          mkdir -p "$dest"
+          unzip -qj "$base"_export_templates.tpz templates/windows_release_x86_64.exe templates/version.txt -d "$dest"
+      - name: Import, test and export
+        run: |
+          set -euo pipefail
+          godot --headless --import
+          timeout 110 godot --headless --script check.gd 2>&1 | tee "$RUNNER_TEMP/test.log"
+          ! grep -E 'SCRIPT ERROR|Assertion failed|^ERROR:' "$RUNNER_TEMP/test.log"
+          grep -q 'PASS route 2' "$RUNNER_TEMP/test.log"
+          mkdir -p "$RUNNER_TEMP/win"
+          godot --headless --export-release "Windows Desktop" "$RUNNER_TEMP/win/DeadAir.exe"
+          cp packaging/*.cmd packaging/*.txt Fonts.txt art/OFL.txt CONTROLS.txt "$RUNNER_TEMP/win/"
+          cd "$RUNNER_TEMP/win"
+          zip -q "$RUNNER_TEMP/DeadAir-Win64.zip" *
+          unzip -tq "$RUNNER_TEMP/DeadAir-Win64.zip"
+      - name: Publish new game versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^config\/version="\([0-9.]*\)"/\1/p' project.godot)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Already published v$version"
+            exit 0
+          fi
+          gh release create "v$version" "$RUNNER_TEMP/DeadAir-Win64.zip" --target "$GITHUB_SHA" --title "Dead Air · $version" --generate-notes
