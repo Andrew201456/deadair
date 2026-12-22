@@ -83,6 +83,8 @@ func test():
 	assert(g.rig.body.visible)
 	print("PASS footfalls, stable helmet and last chance")
 	var u=g.updates
+	var installed=u.current
+	u.current="1.0.1"
 	assert(u.newer("1.10.0") and !u.newer(u.current) and !u.newer("0.9.9"))
 	assert(!u.newer("2.0.0-beta") and !u.newer("1.2.3/4"))
 	var entry={"draft":false,"prerelease":false,"tag_name":"v9.9.9","assets":[{"name":u.ZIP,"state":"uploaded","browser_download_url":u.RELEASE+"v9.9.9/"+u.ZIP}]}
@@ -93,6 +95,7 @@ func test():
 	assert(u.available=="")
 	u._complete(0,404,[],PackedByteArray())
 	assert(!u.pending and u.available=="")
+	u.current=installed
 	print("PASS release checks")
 	for i in 3:
 		var different=g.dread.prior

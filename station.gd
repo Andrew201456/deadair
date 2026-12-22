@@ -44,6 +44,12 @@ func shutdown():
 	quitting = true
 	set_process(false)
 	set_process_input(false)
+	if updates.pending:
+		updates.cancel_request()
+	# A close on the first frame may beat the first mixer callback. Let the
+	# audio server register queued playbacks before clearing their streams.
+	if frame < 2:
+		await get_tree().create_timer(.12, true, false, true).timeout
 	hum.stop()
 	hum.stream = null
 	for layer in [dread.drone,dread.sea,dread.ring]:
