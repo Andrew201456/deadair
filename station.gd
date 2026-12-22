@@ -1,6 +1,7 @@
 extends Node3D
 var dread=preload("res://dread.gd").new()
 var updates = preload("res://updates.gd").new()
+var output = preload("res://audio_output.gd").new()
 var wrong=""
 var dim=false
 var soft=false
@@ -50,6 +51,7 @@ func shutdown():
 	# audio server register queued playbacks before clearing their streams.
 	if frame < 2:
 		await get_tree().create_timer(.12, true, false, true).timeout
+	output.player.stop()
 	hum.stop()
 	hum.stream = null
 	for layer in [dread.drone,dread.sea,dread.ring]:
@@ -72,6 +74,7 @@ func _notification(what):
 func _ready():
 	get_tree().auto_accept_quit = false
 	add_child(updates)
+	add_child(output)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	add_child(cam)
 	cam.near = .023
@@ -404,16 +407,28 @@ func press(ch: String):
 func _input(e):
 	if mode=="menu" and !testing and !review:
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
-			if hud.UPDATE_RECT.has_point(e.position):
+			if output.SWITCH.has_point(e.position):
+				output.cycle()
+			elif output.TEST.has_point(e.position):
+				output.test_sound()
+			elif hud.UPDATE_RECT.has_point(e.position):
 				updates.activate()
 			elif Rect2(110,706,568,81).has_point(e.position):
 				start()
 			elif Rect2(110,798,568,70).has_point(e.position):
 				level=posmod(level+(-1 if e.position.x<394 else 1),3)
 			return
-		if e is InputEventKey and e.pressed and !e.echo and e.keycode==KEY_F5:
-			updates.activate()
-			return
+		if e is InputEventKey and e.pressed and !e.echo:
+			match e.keycode:
+				KEY_F5:
+					updates.activate()
+					return
+				KEY_F6:
+					output.cycle()
+					return
+				KEY_F7:
+					output.test_sound()
+					return
 	if not e is InputEventKey or not e.pressed or e.echo:
 		return
 	var k = e.keycode

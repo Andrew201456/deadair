@@ -17,6 +17,8 @@ F2          Comfort preset (motion, flashes and screen effects together)
 F3          Adjust flashes independently
 F4          Adjust screen effects independently
 F5          Check for updates in the menu. Press again to download a newer ZIP.
+F6          Next audio output in the menu. Saved locally after switching.
+F7          Play a test sonar tone on the selected output.
 F8          Frame rate, frame time, draw calls and primitives
 F9          Run the automatic gameplay test from the main menu
 F11         Toggle windowed and fullscreen

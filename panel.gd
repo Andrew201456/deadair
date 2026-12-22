@@ -152,6 +152,7 @@ func _draw():
 			DULL
 		)
 	if g.mode=="menu":
+		g.output.draw_menu(self)
 		var hover = UPDATE_RECT.has_point(get_local_mouse_position()) and !g.updates.pending
 		draw_rect(UPDATE_RECT, ICE if hover else Color("082329"))
 		draw_rect(UPDATE_RECT, ICE if hover else Color("2c716a"), false, 2.)

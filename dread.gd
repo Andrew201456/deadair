@@ -70,6 +70,7 @@ func setup(parent):
 	room_bus=AudioServer.bus_count
 	AudioServer.add_bus()
 	AudioServer.set_bus_name(room_bus,"Bulkhead")
+	AudioServer.set_bus_send(room_bus,"Master")
 	AudioServer.add_bus_effect(room_bus,cutoff)
 	cutoff.cutoff_hz=16000.
 	g.hum.bus="Bulkhead"

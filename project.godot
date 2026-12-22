@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="Dead Air - Crush Depth"
-config/version="1.0.2"
+config/version="1.0.3"
 run/main_scene="res://Station.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/show_image=false
